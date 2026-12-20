@@ -3,7 +3,7 @@ import React, { useMemo, useState } from "react";
 import { apiFetch } from "../utils/apiFetch";
 import { notify, askConfirm } from "../utils/notify";
 import DateInput from "./DateInput";
-import { MODAL_CSS } from "./LetterModalShared";
+import { MODAL_CSS, EmblemWarning, EMBLEM_PDF_BLOCKED } from "./LetterModalShared";
 import { normalizeDocNumber, thaiPrefix } from "../utils/docGeneratorUtils";
 import { letterRecipient, recipientText } from "../utils/letterRecipient";
 import { loadLetterAssets } from "../utils/letterAssets";
@@ -89,9 +89,14 @@ export default function BulkLetterDraftModal({ students, onClose }: { students: 
         let reserved = false;
         try {
             const assets = await loadLetterAssets();
-            if (format === "pdf" && !assets.krutUrl) { // ร่าง PDF ต้องใช้ตราสัญลักษณ์มหาวิทยาลัย — หยุดก่อนจองเลข
-                setErrorMsg("ไม่พบไฟล์ตราสัญลักษณ์มหาวิทยาลัย กรุณาอัปโหลดในหน้าตั้งค่า");
+            if (format === "pdf" && !assets.emblem) { // ร่าง PDF ต้องใช้ตราสัญลักษณ์มหาวิทยาลัย (ไม่มี หรือไฟล์เปิดไม่ได้) — หยุดก่อนจองเลข
+                setErrorMsg(EMBLEM_PDF_BLOCKED + " — ยังไม่ได้จองเลขหรือติดป้ายรอลงนามให้ใคร");
                 return;
+            }
+            if (format === "doc" && !assets.emblem) { // Word ออกได้แต่ไม่มีตรา — ถามก่อนจองเลขทั้งชุด
+                const ok = await askConfirm(`ร่าง Word ทั้ง ${groups.length} ฉบับจะไม่มีตราสัญลักษณ์มหาวิทยาลัย (ยังไม่อัปโหลด หรือไฟล์เปิดไม่ได้)\n\nอัปโหลดได้ที่หน้า ตั้งค่า → เอกสารแม่แบบ · สร้างต่อโดยไม่มีตรา?`,
+                    { title: "ไม่มีตราสัญลักษณ์มหาวิทยาลัย", confirmLabel: "สร้างต่อโดยไม่มีตรา" });
+                if (!ok) return;
             }
             if (letter === "REQUEST" && (!assets.projectUrl || !assets.acceptUrl)) { // เอกสารแนบขาดไฟล์ระบบ — หยุดก่อนจองเลข (ทั้ง Word และ PDF)
                 const lost = [!assets.projectUrl && "ไฟล์รายละเอียดโครงการ (PROJECT_DETAILS)", !assets.acceptUrl && "แบบฟอร์มตอบรับ (ACCEPTANCE_FORM)"].filter(Boolean).join(" และ ");
@@ -182,6 +187,7 @@ export default function BulkLetterDraftModal({ students, onClose }: { students: 
                 </div>
 
                 <div style={{ overflowY: "auto", overflowX: "hidden", display: "flex", flexDirection: "column", gap: 12, paddingRight: 2 }}>
+                    <EmblemWarning />
                     <details open style={{ ...box, background: "#f8fafc" }}>
                         <summary style={{ cursor: "pointer", fontWeight: 800, fontSize: 13 }}>วิธีใช้</summary>
                         <ol style={{ margin: "8px 0 0", paddingLeft: 20, fontSize: 13, lineHeight: 1.7, color: "#334155" }}>

@@ -1,11 +1,50 @@
 // Frontend/src/components/LetterModalShared.tsx
 // Shared components and styles for Issue*Letter modals
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { apiFetch } from "../utils/apiFetch";
 import { fmtDate, fmtDateTime } from "../utils/dateFormat";
 import { notify, askConfirm } from "../utils/notify";
 import { letterRecipient, recipientText } from "../utils/letterRecipient";
 import { missingContact } from "../utils/contacts";
+import { loadEmblem } from "../utils/letterAssets";
+
+// ================= ตราสัญลักษณ์มหาวิทยาลัย =================
+// เปิดหน้าต่างออกหนังสือแล้วเตือนทันทีถ้ายังไม่มีตรา หรือไฟล์ตราเปิดไม่ได้ (ไม่ต้องรอกดสร้างแล้วค่อยรู้)
+// PDF ออกไม่ได้ (ปุ่มหยุดพร้อมข้อความ EMBLEM_PDF_BLOCKED) · Word ออกได้แต่ไม่มีตรา (เตือน EMBLEM_WORD_MISSING)
+export const EMBLEM_PDF_BLOCKED = "⚠️ ไม่มีตราสัญลักษณ์มหาวิทยาลัย (ยังไม่อัปโหลด หรือไฟล์เปิดไม่ได้) จึงสร้าง PDF ไม่ได้ — อัปโหลดที่หน้า ตั้งค่า → เอกสารแม่แบบ";
+export const EMBLEM_WORD_MISSING = "หนังสือ Word ฉบับนี้ไม่มีตราสัญลักษณ์มหาวิทยาลัย (ยังไม่อัปโหลด หรือไฟล์เปิดไม่ได้) — อัปโหลดที่หน้า ตั้งค่า → เอกสารแม่แบบ แล้วสร้างใหม่";
+
+type EmblemStatus = "ok" | "missing" | "broken";
+// โหลดรายการไฟล์ระบบไม่ได้ (เน็ตหลุด/ไม่มีสิทธิ์) = null ไม่เตือน — ปุ่มสร้างเอกสารแจ้งเองตอนกด
+function useEmblemStatus(): EmblemStatus | null {
+    const [status, setStatus] = useState<EmblemStatus | null>(null);
+    useEffect(() => {
+        let alive = true;
+        (async () => {
+            try {
+                const res = await apiFetch("/api/admin/assets");
+                if (!res.ok) return;
+                const krut = ((await res.json()).assets || []).find((a: any) => a.key === "KRUT");
+                const s: EmblemStatus = !krut ? "missing" : (await loadEmblem("/uploads/system/" + krut.path)) ? "ok" : "broken";
+                if (alive) setStatus(s);
+            } catch { /* ไม่เตือน */ }
+        })();
+        return () => { alive = false; };
+    }, []);
+    return status;
+}
+
+export function EmblemWarning() {
+    const status = useEmblemStatus();
+    if (status !== "missing" && status !== "broken") return null;
+    return (
+        <div role="alert" data-testid="emblem-warning" style={{ padding: '10px 12px', background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 8, fontSize: 12, color: '#991b1b', lineHeight: 1.6 }}>
+            <div style={{ fontWeight: 700 }}>⚠️ {status === "missing" ? "ยังไม่ได้อัปโหลดตราสัญลักษณ์มหาวิทยาลัย" : "ไฟล์ตราสัญลักษณ์มหาวิทยาลัยเปิดไม่ได้ (ไฟล์หายหรือเสีย)"}</div>
+            <div>PDF สร้างไม่ได้ · Word สร้างได้แต่หนังสือจะไม่มีตรา</div>
+            <div>อัปโหลดที่ <a href="/admin/settings" target="_blank" rel="noreferrer" style={{ color: '#991b1b', fontWeight: 700 }}>ตั้งค่า → เอกสารแม่แบบ</a> แล้วเปิดหน้าต่างนี้ใหม่</div>
+        </div>
+    );
+}
 
 // ================= รอลงนาม =================
 // ดาวน์โหลดร่างหนังสือไปเสนอลงนาม → ป้าย "รอลงนาม" (เห็นเฉพาะเจ้าหน้าที่/อาจารย์ สถานะหลักไม่เปลี่ยน)

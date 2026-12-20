@@ -1,0 +1,10 @@
+model Student {
+  id        Int     @id @default(autoincrement())
+  studentId String  @unique // รหัสนักศึกษา
+  coop      StudentCoop?
+}
+
+enum CoopStatus {
+  NOT_SUBMITTED // ยังไม่ยื่น
+  APPLYING      // ยื่นคำร้องแล้ว
+}

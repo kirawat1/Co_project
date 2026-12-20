@@ -4,7 +4,7 @@ import { apiFetch } from "../utils/apiFetch";
 import { createSupervisionLetterPDF } from "../utils/pdfSupervisionLetterGenerator";
 import { createWordBlob, createPreviewBlob, buildSupervisionLetterHtml, thaiPrefix, supervisionSupervisorNames, supervisionTimeText, normalizeDocNumber } from "../utils/docGeneratorUtils";
 import { loadEmblem } from "../utils/letterAssets";
-import { FileReady, DeliveryPicker, CompanyAddressBox, RecipientNotice, MODAL_CSS, useLetterPending, LetterPendingBanner, DraftLockedNote, confirmMatchesDraft, type LetterDraft } from "./LetterModalShared";
+import { FileReady, DeliveryPicker, CompanyAddressBox, RecipientNotice, MODAL_CSS, useLetterPending, LetterPendingBanner, DraftLockedNote, EmblemWarning, EMBLEM_PDF_BLOCKED, EMBLEM_WORD_MISSING, confirmMatchesDraft, type LetterDraft } from "./LetterModalShared";
 import DateInput from './DateInput';
 import { notify, askConfirm } from "../utils/notify";
 import { letterRecipient, recipientText } from "../utils/letterRecipient";
@@ -70,7 +70,7 @@ export default function IssueSupervisionLetterModal({ supervision: primary, grou
         try {
             const { getAsset, deanName, deanPosition } = await loadCommonData();
             const krutUrl = getAsset("KRUT");
-            if (!krutUrl) return notify.error("⚠️ ไม่พบไฟล์ตราสัญลักษณ์มหาวิทยาลัย กรุณาอัปโหลดในหน้าตั้งค่า");
+            if (!krutUrl || !(await loadEmblem(krutUrl))) return notify.error(EMBLEM_PDF_BLOCKED);
             const blob = await createSupervisionLetterPDF(supervision, docNumber, docDate, krutUrl, deanName, deanPosition, members ? members.map(m => toLetterStudent(m.student)) : undefined);
             setPdfDraft({ blob, docNumber, docDate });
             setPreviewUrl(URL.createObjectURL(blob));
@@ -92,6 +92,7 @@ export default function IssueSupervisionLetterModal({ supervision: primary, grou
                 students: members ? members.map(m => toLetterStudent(m.student)) : undefined,
             });
             setDocDraft({ blob: createWordBlob(html, emblem), docNumber, docDate });
+            if (!emblem) notify.warning(EMBLEM_WORD_MISSING);
             setPreviewUrl(URL.createObjectURL(createPreviewBlob(html, emblem)));
         } catch (err) { notify.error("สร้าง Word ไม่สำเร็จ: " + err); }
         finally { setLoadingDoc(false); }
@@ -155,6 +156,7 @@ export default function IssueSupervisionLetterModal({ supervision: primary, grou
                         )}
                     </div>
                     <div className="letter-sidebar" style={{ width: 300, display: 'flex', flexDirection: 'column', gap: 14, flexShrink: 0, overflowY: 'auto' }}>
+                        <EmblemWarning />
                         <LetterPendingBanner {...pending} onCancel={pending.cancelPending} />
                         <div>
                             <div style={sec}>1. ข้อมูลหนังสือ</div>

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { apiFetch } from "../utils/apiFetch";
 import { createDispatchPDF, createDispatchAttachmentsPDF, type AttachmentReport } from "../utils/pdfDispatchGenerator";
 import { createWordBlob, createPreviewBlob, buildDispatchLetterHtml, thaiPrefix, normalizeDocNumber } from "../utils/docGeneratorUtils";
-import { FileReady, DeliveryPicker, CompanyAddressBox, RecipientNotice, MODAL_CSS, useLetterPending, LetterPendingBanner, DraftLockedNote, confirmMatchesDraft, type LetterDraft } from "./LetterModalShared";
+import { FileReady, DeliveryPicker, CompanyAddressBox, RecipientNotice, MODAL_CSS, useLetterPending, LetterPendingBanner, DraftLockedNote, EmblemWarning, EMBLEM_PDF_BLOCKED, EMBLEM_WORD_MISSING, confirmMatchesDraft, type LetterDraft } from "./LetterModalShared";
 import DateInput from './DateInput';
 import { notify, askConfirm } from "../utils/notify";
 import { letterRecipient, recipientText } from "../utils/letterRecipient";
@@ -53,8 +53,8 @@ export default function IssueLetterModal({ student, group, batchMates, onOpenBat
         setLoadingPdf(true);
         setBusyMsg("กำลังสร้าง PDF พร้อมเอกสารแนบทั้งเล่ม — อาจใช้เวลาหลายวินาที อย่าเพิ่งปิดหน้าต่าง");
         try {
-            const { krutUrl, projectUrl, acceptUrl, deanName, deanPosition } = await loadLetterAssets();
-            if (!krutUrl) return notify.error("⚠️ ไม่พบไฟล์ตราสัญลักษณ์มหาวิทยาลัย กรุณาอัปโหลดในหน้าตั้งค่า");
+            const { krutUrl, emblem, projectUrl, acceptUrl, deanName, deanPosition } = await loadLetterAssets();
+            if (!krutUrl || !emblem) return notify.error(EMBLEM_PDF_BLOCKED);
 
             const profile = { ...student, coop: { ...student.coop, actualStartDate: startDate, actualEndDate: endDate } };
             // หนังสือรวม: แนบเอกสารของทุกคนเรียงตามรายชื่อ · ไม่แนบเอกสารจากขั้นหลัง (ดู letterAttachmentDocs)
@@ -95,6 +95,7 @@ export default function IssueLetterModal({ student, group, batchMates, onOpenBat
                 students: members ? members.map(toLetterStudent) : undefined,
             });
             setDocDraft({ blob: createWordBlob(html, emblem), docNumber, docDate });
+            if (!emblem) notify.warning(EMBLEM_WORD_MISSING);
             // preview doc ใน iframe ด้วย HTML blob
             setPreviewUrl(URL.createObjectURL(createPreviewBlob(html, emblem)));
 
@@ -191,6 +192,7 @@ export default function IssueLetterModal({ student, group, batchMates, onOpenBat
 
                     {/* RIGHT: Controls */}
                     <div className="letter-sidebar" style={{ width: 300, display: 'flex', flexDirection: 'column', gap: 14, flexShrink: 0, overflowY: 'auto' }}>
+                        <EmblemWarning />
                         <LetterPendingBanner {...pending} onCancel={pending.cancelPending} />
                         {!members && batchMates && (sharesDraft(batchMates, student.coop?.reqLetterDraftNumber, "reqLetterDraftNumber")
                             ? <LetterBatchNotice mates={batchMates} docNumber={student.coop?.reqLetterDraftNumber} draft onOpenBatch={onOpenBatch} />

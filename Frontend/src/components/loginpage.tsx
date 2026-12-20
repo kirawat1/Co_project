@@ -37,7 +37,9 @@ function validateLogin(username: string, password: string): string | null {
   if (!u) return "กรุณากรอกอีเมลมหาวิทยาลัย";
 
   const uniEmail = /^[^@\s]+@(kkumail\.com|kku\.ac\.th)$/i;
-  if (!uniEmail.test(u)) {
+  // โหมด dev (npm run dev) รับบัญชีตัวอย่างจาก seed_demo.js (@example.ac.th / @example.com) ด้วย — build จริงไม่รับ
+  const demoEmail = /^[^@\s]+@example\.(ac\.th|com)$/i;
+  if (!uniEmail.test(u) && !(import.meta.env.DEV && demoEmail.test(u))) {
     return "กรุณากรอกอีเมลมหาวิทยาลัยให้ถูกต้อง (@kkumail.com หรือ @kku.ac.th)";
   }
 

@@ -11,9 +11,12 @@
 // ได้: เจ้าหน้าที่ 1 · อาจารย์ 5 (ประจำวิชา 3 หลักสูตร + ที่ปรึกษา) · บริษัท 4 · นักศึกษา 18 คนกระจายทุกสถานะ
 //      รอบสหกิจ 2 รอบ · ฟอร์ม T002/T003 · นัดนิเทศ 3 แบบ · ประกาศ 3 · เรื่องแจ้งปัญหา 2 · บันทึกการใช้งาน
 // ไฟล์เอกสารที่อัปโหลดเป็น PDF ตัวอย่างหน้าเดียว (backend/uploads/demo-*.pdf)
+// ไฟล์ระบบของหนังสือราชการ (ตราสัญลักษณ์มหาวิทยาลัย · รายละเอียดโครงการ · แบบฟอร์มตอบรับ) เป็นไฟล์ตัวอย่างใน uploads/system
+//   — ไม่มี = ปุ่ม "📄 PDF" ออกหนังสือไม่ได้ · ระบบจริงอัปโหลดไฟล์จริงที่หน้า ตั้งค่า (เจ้าหน้าที่)
 
 const path = require('path');
 const fs = require('fs');
+const zlib = require('zlib');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 const bcrypt = require('bcryptjs');
 const prisma = require('../../config/prismaClient');
@@ -46,6 +49,30 @@ function samplePdf(label) {
   out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return Buffer.from(out, 'latin1');
 }
+// รูป PNG ตัวอย่าง (วงแหวนสีเทาบนพื้นขาว) แทนตราสัญลักษณ์มหาวิทยาลัยในหัวหนังสือ — เขียน PNG เอง ไม่ต้องลง package เพิ่ม
+function placeholderPng(w = 240, h = 270) {
+  const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (buf) => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const raw = Buffer.alloc((w * 3 + 1) * h);
+  const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.42;
+  for (let y = 0; y < h; y++) {
+    raw[y * (w * 3 + 1)] = 0; // filter: none
+    for (let x = 0; x < w; x++) {
+      const d = Math.hypot(x - cx, y - cy);
+      const v = d < r && d > r * 0.78 ? 110 : 255;
+      raw.fill(v, y * (w * 3 + 1) + 1 + x * 3, y * (w * 3 + 1) + 4 + x * 3);
+    }
+  }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
 let fileN = 0;
 // dir = โฟลเดอร์ย่อยใต้ uploads (หนังสือขอนิเทศอยู่ uploads/supervision — เดิมเขียนไว้ที่ uploads ตรงๆ ระบบหาไฟล์ไม่เจอ)
 const file = (label, dir = '') => {
@@ -95,6 +122,19 @@ async function main() {
     ['CP-CITIZEN_CARD', 'สำเนาบัตรประชาชน'], ['CP-PARENTAL_CONSENT', 'ใบยินยอมผู้ปกครอง'],
   ];
   for (const [docKey, title] of reqs) await prisma.documentRequirement.create({ data: { docKey, title, isRequired: true, isActive: true } });
+
+  // ── ไฟล์ระบบของหนังสือราชการ (ตัวอย่าง) — หัวหนังสือ + เอกสารแนบท้าย · ไม่มี = ออกหนังสือ (📄 PDF) ไม่ได้ ──
+  const SYSTEM_DIR = path.join(UPLOADS, 'system');
+  fs.mkdirSync(SYSTEM_DIR, { recursive: true });
+  const systemFiles = [
+    ['KRUT', 'ตราสัญลักษณ์มหาวิทยาลัย (ตัวอย่าง)', 'demo-emblem.png', 'image/png', placeholderPng()],
+    ['PROJECT_DETAILS', 'รายละเอียดโครงการ (ตัวอย่าง)', 'demo-project-details.pdf', 'application/pdf', samplePdf('Project details - sample attachment')],
+    ['ACCEPTANCE_FORM', 'แบบฟอร์มตอบรับ (ตัวอย่าง)', 'demo-acceptance-form.pdf', 'application/pdf', samplePdf('Acceptance form - sample attachment')],
+  ];
+  for (const [key, label, name, mimeType, bytes] of systemFiles) {
+    fs.writeFileSync(path.join(SYSTEM_DIR, name), bytes);
+    await prisma.systemAsset.upsert({ where: { key }, update: { label, path: name, mimeType }, create: { key, label, path: name, mimeType } });
+  }
 
   // ── รอบสหกิจ: 2/2569 เปิดอยู่ · 1/2569 ปิดแล้ว ──
   const win = { startDate: d(-30), endDate: d(150) };
