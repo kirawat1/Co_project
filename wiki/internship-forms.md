@@ -48,4 +48,4 @@
 - อย่าเขียน `StudentCoop.status` ตอนส่ง/ตรวจ T002/T003 — สถานะย่อยอยู่ที่ไฟล์
 - ข้อมูลเก่าในสถานะ `T002_SUBMITTED`… ต้องถือเหมือน INTERNSHIP_STARTED (`isInternshipStatus`)
 
-ตรวจกับโค้ดล่าสุด: 2026-11-22 (commit b206ecc)
+ตรวจกับโค้ดล่าสุด: 2026-12-25 (commit e00562c)

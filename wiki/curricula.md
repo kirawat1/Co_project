@@ -29,7 +29,7 @@
 
 - `REGISTRY` บอกว่าค่าตั้งไหน ช่องไหนตั้งทับรายหลักสูตรได้: `GATEWAY_SETTINGS` (ฟอร์มยื่นคำร้อง) · `EVALUATION_FORMS` (T005/T006) · `CONFIG_T007` · `CONFIG_T008` · `CONFIG_SUPERVISION_EVAL` (แบบประเมินการนิเทศ)
 - เก็บค่ากลางที่ key เดิม · ค่าเฉพาะที่ `<KEY>@<MAJOR>` เป็น JSON ของช่องที่ทับเท่านั้น
-- อ่าน: [majorConfig.js](../backend/utils/majorConfig.js#L80) `readEffective(key, major)` = ค่ากลาง ทับด้วยค่าเฉพาะ · ตรวจ/เขียน: `validateOverride` · `writeOverride` (ลิงก์ต้อง http/https)
+- อ่าน: [majorConfig.js](../backend/utils/majorConfig.js#L87) `readEffective(key, major)` = ค่ากลาง ทับด้วยค่าเฉพาะ · ตรวจ/เขียน: `validateOverride` · `writeOverride` (ลิงก์ต้อง http/https)
 - หน้าเว็บ: [MajorConfigTabs.tsx](../Frontend/src/components/MajorConfigTabs.tsx) ครอบฟอร์มตั้งค่าเดิม — แท็บ "🌐 ค่ากลาง" (แก้ได้เฉพาะเจ้าหน้าที่) + แท็บรายหลักสูตร (ติ๊ก "ใช้ค่าเฉพาะ" ทีละช่อง) · API `GET/PUT /api/admin/major-config/:key?major=CS` — PUT `{ override: { ช่อง: ค่า | null } }` แทนที่ค่าเฉพาะทั้งชุด (ช่องที่ไม่ส่ง/null = ใช้ค่ากลาง) ([majorConfigController.js](../backend/controllers/majorConfigController.js#L132) `putMajorConfig`)
 
 ### ความพร้อมของหลักสูตร (`/admin/major-config`)

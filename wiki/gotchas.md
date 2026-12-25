@@ -15,7 +15,7 @@
 - **ปฏิทินนิเทศ** ต้องกรองเฉพาะ `DATE_CONFIRMED | LETTER_UPLOADED | COMPLETED`
 - **role ตัวเล็กเสมอ** ในฐานข้อมูล (`student`/`teacher`/`staff`) — `verifyRole` ไม่สนตัวพิมพ์ แต่เทียบเองในโค้ดต้อง `toLowerCase()`
 - **สถานะเก่า `T002_*`/`T003_*`** = ช่วงฝึกงาน — เช็กด้วย `isInternshipStatus` ห้ามเทียบ `INTERNSHIP_STARTED` ตรง ๆ ([coop-flow.md](coop-flow.md))
-- **ชื่อไฟล์ที่อัปโหลด** multer ให้มาเป็น latin1 — ต้องแปลง `Buffer.from(name, 'latin1').toString('utf8')` ก่อนเก็บ (เคยลืมในการออกหนังสือ ชื่อไทยเพี้ยนเป็น `à¸«à¸…` — [adminDocController.js](../backend/controllers/adminDocController.js#L19) `uploadedName`)
+- **ชื่อไฟล์ที่อัปโหลด** multer ให้มาเป็น latin1 — ต้องแปลง `Buffer.from(name, 'latin1').toString('utf8')` ก่อนเก็บ (เคยลืมในการออกหนังสือ ชื่อไทยเพี้ยนเป็น `à¸«à¸…` — [adminDocController.js](../backend/controllers/adminDocController.js#L20) `uploadedName`)
 - **ไฟล์ต้องเป็นของจริง**: ทุก route อัปโหลดตรวจไบต์ต้นไฟล์ (PDF/รูป) — เปลี่ยนนามสกุลหลอก = 400 ([fileFilters.js](../backend/utils/fileFilters.js))
 - **เปลี่ยนสถานะ/ออกเลขที่** ต้องทำใน transaction + ล็อก (`lockStudents`, `lockDocNumber` + `DOC_NUMBER_TX`) — ไม่งั้นกดพร้อมกันสำเร็จสองครั้ง
 - **วันที่จากผู้ใช้** ใช้ `parseDateOr400` / `strictDate` ([docNumber.js](../backend/utils/docNumber.js)) — `new Date("2027-02-30")` ไม่ error แต่เลื่อนเป็น 2 มี.ค. เงียบ ๆ
@@ -64,4 +64,4 @@
 - เจอเรื่องพลาดใหม่ที่น่าจะเกิดซ้ำ → เพิ่มที่นี่ + log.md
 - ห้ามแก้/เพิ่มไฟล์ .js ใต้ `backend/` (รวม `__tests__/`) ระหว่างรันเทสต์ผ่านหน้าเว็บ — nodemon รีสตาร์ต backend ทุก API ตอบ 500 กลางทาง (เจอ 2026-11-24)
 
-ตรวจกับโค้ดล่าสุด: 2026-11-24 (commit daac15a)
+ตรวจกับโค้ดล่าสุด: 2026-12-25 (commit e00562c)

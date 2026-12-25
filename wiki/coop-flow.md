@@ -40,7 +40,7 @@ stateDiagram-v2
 | APPLYING → QUALIFIED / PENDING_GRADE / APPLICATION_EDITS_REQUIRED / QUALIFICATION_FAILED | อาจารย์ประจำวิชา · เจ้าหน้าที่ | [adminDocController.js](../backend/controllers/adminDocController.js#L1055) `updateCoopApplicationStatus` — รับได้แค่ 4 ค่านี้ · ส่งกลับแก้/ไม่ผ่านต้องมีเหตุผล · แก้ผลย้อนหลังได้จนกว่านักศึกษาส่ง T000 |
 | QUALIFIED → WAITING_FOR_STAFF_CHECK | นักศึกษา (อัปโหลดครบหัวข้อบังคับ) | [submittedSteps.js](../backend/utils/submittedSteps.js#L54) `syncT000Submission` (เรียกจาก `uploadDocument`) |
 | EDITS_REQUIRED → WAITING_FOR_STAFF_CHECK | นักศึกษา (ไฟล์แรกที่ส่งแก้) | [docController.js](../backend/controllers/docController.js#L142) `uploadDocument` — ตั้ง `t000Status = EDITS_REQUIRED` ไว้บอกว่า "ส่งแก้ไขแล้ว" |
-| T000: → EDITS_REQUIRED / DOCS_APPROVED · ใบตอบรับ: → ACCEPTANCE_CHECKED / WAITING_FOR_PLACEMENT_LETTER | เจ้าหน้าที่ · อาจารย์ประจำวิชา | [adminDocController.js](../backend/controllers/adminDocController.js#L228) `reviewStudentStatus` (ตาราง `REVIEW_FROM` จำกัดว่าไปสถานะไหนได้จากขั้นไหน) · `approveAllDocs` · `updateDocStatus` |
+| T000: → EDITS_REQUIRED / DOCS_APPROVED · ใบตอบรับ: → ACCEPTANCE_CHECKED / WAITING_FOR_PLACEMENT_LETTER | เจ้าหน้าที่ · อาจารย์ประจำวิชา | [adminDocController.js](../backend/controllers/adminDocController.js#L229) `reviewStudentStatus` (ตาราง `REVIEW_FROM` จำกัดว่าไปสถานะไหนได้จากขั้นไหน) · `approveAllDocs` · `updateDocStatus` |
 | DOCS_APPROVED → REQ_LETTER_ISSUED · ACCEPTANCE_CHECKED → PLACEMENT_LETTER_ISSUED | **เจ้าหน้าที่เท่านั้น** | `reviewStudentStatus` (เดี่ยว) · [adminDocController.js](../backend/controllers/adminDocController.js#L670) `issueLetterBatch` (รวม/หลายฉบับ) — ดู [letters.md](letters.md) |
 | REQ_LETTER_ISSUED → WAITING_FOR_PLACEMENT_LETTER | นักศึกษา (กดดาวน์โหลดหนังสือ) | [docController.js](../backend/controllers/docController.js#L387) `acknowledgeDispatchDownload` |
 | → WAITING_FOR_STAFF_CHECK_LETTER | นักศึกษา (ส่งใบตอบรับ) | `uploadDocument` ชนิด `CP-ACCEPTANCE` |
@@ -49,7 +49,7 @@ stateDiagram-v2
 
 ### กันสถานะย้อน / ข้ามขั้น
 
-- `COOP_STATUS_ORDER` ([adminDocController.js](../backend/controllers/adminDocController.js#L21)) เรียงตาม enum — ออกหนังสือซ้ำ (พิมพ์ซ้ำ) ให้คนที่ผ่านขั้นนั้นไปแล้ว = เก็บหนังสือใหม่แต่ **ไม่ย้อนสถานะ**
+- `COOP_STATUS_ORDER` ([adminDocController.js](../backend/controllers/adminDocController.js#L23)) เรียงตาม enum — ออกหนังสือซ้ำ (พิมพ์ซ้ำ) ให้คนที่ผ่านขั้นนั้นไปแล้ว = เก็บหนังสือใหม่แต่ **ไม่ย้อนสถานะ**
 - `T000_REVIEWABLE` = QUALIFIED · WAITING_FOR_STAFF_CHECK · EDITS_REQUIRED · DOCS_APPROVED — ตรวจ T000 ได้เฉพาะช่วงนี้ (ต้องผ่านคำร้องก่อน)
 - `ACCEPTANCE_REVIEWABLE` = WAITING_FOR_PLACEMENT_LETTER · WAITING_FOR_STAFF_CHECK_LETTER · ACCEPTANCE_CHECKED
 - ทุกการเปลี่ยนสถานะทำใน transaction พร้อม `lockStudents` ([rowLock.js](../backend/utils/rowLock.js)) — กดพร้อมกันหลายคนสำเร็จครั้งเดียว
@@ -85,4 +85,4 @@ stateDiagram-v2
 - ข้อมูลเก่าที่ค้างใน `T002_*`/`T003_*` — เช็กด้วย `isInternshipStatus` ห้ามเทียบ `=== 'INTERNSHIP_STARTED'` ตรง ๆ
 - อย่าเชื่อสถานะที่หน้าเว็บส่งมา — ทุก handler ตรวจสถานะปัจจุบันใน transaction ก่อนเปลี่ยน
 
-ตรวจกับโค้ดล่าสุด: 2026-11-22 (commit b206ecc)
+ตรวจกับโค้ดล่าสุด: 2026-12-25 (commit e00562c)

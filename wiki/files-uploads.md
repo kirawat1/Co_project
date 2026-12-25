@@ -47,4 +47,4 @@ Vite proxy ส่ง `/uploads` ไป backend เหมือน `/api` — ใ
 - ประเภทไฟล์ใหม่ที่เก็บนอก `Document` ต้องเพิ่มใน `uploadOwners` ไม่งั้นเปิดได้แค่เจ้าหน้าที่
 - โฟลเดอร์ `backend/uploads/` ไม่อยู่ใน git — สำรองด้วย `backup.js` ([ops.md](ops.md))
 
-ตรวจกับโค้ดล่าสุด: 2026-11-24 (commit daac15a + จำลองกดมือ)
+ตรวจกับโค้ดล่าสุด: 2026-12-25 (commit e00562c)

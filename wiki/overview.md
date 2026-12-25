@@ -43,7 +43,7 @@ PDF ส่วนใหญ่ (ใบสมัคร T000, T002/T003, หนั�
 ```
 backend/
   server.js          จุดเริ่ม · ลำดับ middleware · mount route
-  routes/            ประกาศ route อย่างเดียว (14 ไฟล์ · 207 endpoint — ดู reference/api-routes.md)
+  routes/            ประกาศ route อย่างเดียว (14 ไฟล์ · 208 endpoint — ดู reference/api-routes.md)
   controllers/       ตรรกะของแต่ละเรื่อง
   middlewares/       authMiddleware (verifyToken/verifyRole) · rateLimit · auditLogger · uploadsGuard · errorHandler
   utils/             กติกาที่ใช้ร่วมกัน (กำหนดส่ง, ขอบเขตหลักสูตร, เลขที่หนังสือ, ล็อกแถว ฯลฯ)
@@ -81,4 +81,4 @@ docs/                คู่มือติดตั้ง/deploy/สำรอ
 - ลำดับ `app.use` มีผล: `/api/coop/*` ถูก coopRoutes จับก่อน `/api` ของ supervisionRoutes (ดู [gotchas.md](gotchas.md))
 - เปลี่ยน schema แล้วต้อง `prisma generate` ก่อน start — เคยทำ signin พังบนเครื่องจริง (ดู [gotchas.md](gotchas.md))
 
-ตรวจกับโค้ดล่าสุด: 2026-11-22 (commit b206ecc)
+ตรวจกับโค้ดล่าสุด: 2026-12-25 (commit e00562c)
