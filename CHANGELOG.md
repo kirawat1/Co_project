@@ -7,6 +7,12 @@
 
 ---
 
+## [2026-12-26] docs: แก้คำอธิบายลำดับ route ในวิกิและ CLAUDE.md
+
+- เดิมเขียนว่า route /api/coop/* ใน supervisionRoutes จะไม่ถูกเรียกเพราะ coopRoutes จับก่อน — ไม่จริง Express ส่ง path ที่ไม่ตรงต่อให้ router ถัดไป (ทดลองแล้ว)
+- ปัญหาจริง: path ซ้ำสองไฟล์ (ตัวที่ mount ก่อนชนะ) และ route /:param ใน coopRoutes · ข้อตกลงวาง /api/coop/* ใน coopRoutes.js ที่เดียวยังเหมือนเดิม
+- wiki/gotchas.md · wiki/overview.md · CLAUDE.md
+
 ## [2026-12-25] docs: วิกิตรวจเทียบโค้ดล่าสุดครบทุกหน้า
 
 - 16 หน้าที่ตรวจเกิน 30 วัน ตรวจเทียบโค้ด e00562c แล้ว — เนื้อหายังตรง แก้แค่เลขบรรทัดลิงก์ที่เลื่อน (t000 · coop-flow · curricula · gotchas)

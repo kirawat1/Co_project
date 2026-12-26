@@ -78,7 +78,7 @@ docs/                คู่มือติดตั้ง/deploy/สำรอ
 
 ## ระวัง
 
-- ลำดับ `app.use` มีผล: `/api/coop/*` ถูก coopRoutes จับก่อน `/api` ของ supervisionRoutes (ดู [gotchas.md](gotchas.md))
+- ลำดับ `app.use` มีผลเมื่อ path ซ้ำ: router ที่ mount ก่อนชนะ (`/api/coop` ก่อน `/api`) · path ที่ไม่ตรงจะไหลไป router ถัดไป (ดู [gotchas.md](gotchas.md))
 - เปลี่ยน schema แล้วต้อง `prisma generate` ก่อน start — เคยทำ signin พังบนเครื่องจริง (ดู [gotchas.md](gotchas.md))
 
-ตรวจกับโค้ดล่าสุด: 2026-12-25 (commit e00562c)
+ตรวจกับโค้ดล่าสุด: 2026-12-26 (commit 242b386)

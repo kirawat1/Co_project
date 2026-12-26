@@ -8,7 +8,7 @@
 
 ### Backend / API
 
-- **ลำดับ route**: `/api/coop` mount ก่อน `/api` ([server.js](../backend/server.js#L93)) — route นัดนิเทศฝั่งนักศึกษา (`/api/coop/supervision/*`) ต้องอยู่ใน `coopRoutes.js` ไม่ใช่ `supervisionRoutes.js` (ถูก coopRouter จับก่อนจนไม่ถึง)
+- **ลำดับ route**: Express ตรวจ router ตามลำดับ `app.use` — `/api/coop` mount ก่อน `/api` ([server.js](../backend/server.js#L93)) · path ที่ coopRoutes ไม่มีจะไหลต่อไป router ถัดไปตามปกติ (ไม่ใช่ 404) แต่ถ้า path ซ้ำกันสองไฟล์ ตัวใน `coopRoutes.js` ชนะ ตัวใน `supervisionRoutes.js` ไม่ถูกเรียก · route แบบพารามิเตอร์ (`/:id`) ใน coopRoutes จะจับ path ที่ตั้งใจให้ไปไฟล์อื่นด้วย · ข้อตกลง: route `/api/coop/*` ทั้งหมด รวมนัดนิเทศฝั่งนักศึกษา (`/api/coop/supervision/*`) อยู่ใน `coopRoutes.js` ที่เดียว
 - **`/api/teacher` กับ `/api/teachers`** ใช้ router ตัวเดียวกัน — แก้ที่ teacherRoutes มีผลทั้งสอง path
 - **`/api/students` แบ่งหน้า**: คืน `{ data: [...], meta: { total, page, limit, totalPages } }` — ฝั่งหน้าเว็บต้อง `Array.isArray(d) ? d : (d?.data ?? [])`
 - **`proposedDates`** ของนัดนิเทศเก็บเป็น JSON string — ต้อง `JSON.parse()` ก่อนใช้ (รูปแบบ `"YYYY-MM-DD|HH:MM-HH:MM|ONSITE"`)
@@ -64,4 +64,4 @@
 - เจอเรื่องพลาดใหม่ที่น่าจะเกิดซ้ำ → เพิ่มที่นี่ + log.md
 - ห้ามแก้/เพิ่มไฟล์ .js ใต้ `backend/` (รวม `__tests__/`) ระหว่างรันเทสต์ผ่านหน้าเว็บ — nodemon รีสตาร์ต backend ทุก API ตอบ 500 กลางทาง (เจอ 2026-11-24)
 
-ตรวจกับโค้ดล่าสุด: 2026-12-25 (commit e00562c)
+ตรวจกับโค้ดล่าสุด: 2026-12-26 (commit 242b386)
